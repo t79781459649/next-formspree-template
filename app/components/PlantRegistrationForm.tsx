@@ -4,7 +4,8 @@ import { useForm, ValidationError } from "@formspree/react";
 import { useState, FormEvent } from "react";
 
 export default function PlantRegistrationForm() {
-  const [state, handleSubmit] = useForm(process.env.NEXT_PUBLIC_FORM || "");
+  const formId = process.env.NEXT_PUBLIC_FORM;
+  const [state, handleSubmit] = useForm(formId || "");
   const [errors, setErrors] = useState<{
     name?: string;
     contact?: string;
@@ -53,9 +54,9 @@ export default function PlantRegistrationForm() {
 
     if (!contact || contact.trim() === "") {
       newErrors.contact = "Контактные данные обязательны";
-    } else if (!validateEmail(contact) && !/^[\d\s\-\+\(\)]+$/.test(contact)) {
-      // Допускаем email или телефон
-      newErrors.contact = "Введите корректный email или телефон";
+    } else if (!validateEmail(contact) && !/^[\d\s\-\+\(\)]{10,}$/.test(contact.replace(/[\s\-\+\(\)]/g, ''))) {
+      // Допускаем email или телефон (минимум 10 цифр после очистки)
+      newErrors.contact = "Введите корректный email или телефон (например, +7 999 123-45-67)";
     }
 
     if (!photo || photo.trim() === "") {
@@ -122,7 +123,7 @@ export default function PlantRegistrationForm() {
             className={errors.name ? "error" : ""}
           />
           {errors.name && <p className="error-message">{errors.name}</p>}
-          <ValidationError prefix="Name" field="name" errors={state.errors} className="error-message" />
+          <ValidationError prefix="Имя" field="name" errors={state.errors} className="error-message" />
         </div>
 
         <div className="form-group">
@@ -135,7 +136,7 @@ export default function PlantRegistrationForm() {
             className={errors.contact ? "error" : ""}
           />
           {errors.contact && <p className="error-message">{errors.contact}</p>}
-          <ValidationError prefix="Contact" field="contact" errors={state.errors} className="error-message" />
+          <ValidationError prefix="Контакт" field="contact" errors={state.errors} className="error-message" />
         </div>
 
         <div className="form-group">
@@ -148,7 +149,7 @@ export default function PlantRegistrationForm() {
             className={errors.photo ? "error" : ""}
           />
           {errors.photo && <p className="error-message">{errors.photo}</p>}
-          <ValidationError prefix="Photo" field="photo" errors={state.errors} className="error-message" />
+          <ValidationError prefix="Фото" field="photo" errors={state.errors} className="error-message" />
         </div>
 
         <div className="form-group">
@@ -161,7 +162,7 @@ export default function PlantRegistrationForm() {
             className={errors.age ? "error" : ""}
           />
           {errors.age && <p className="error-message">{errors.age}</p>}
-          <ValidationError prefix="Age" field="age" errors={state.errors} className="error-message" />
+          <ValidationError prefix="Возраст" field="age" errors={state.errors} className="error-message" />
         </div>
 
         <div className="form-group">
@@ -174,9 +175,14 @@ export default function PlantRegistrationForm() {
             className={errors.coordinates ? "error" : ""}
           />
           {errors.coordinates && <p className="error-message">{errors.coordinates}</p>}
-          <ValidationError prefix="Coordinates" field="coordinates" errors={state.errors} className="error-message" />
+          <ValidationError prefix="Координаты" field="coordinates" errors={state.errors} className="error-message" />
         </div>
 
+        {!formId && (
+          <div className="server-error">
+            <p>⚠️ Форма не настроена. Добавьте NEXT_PUBLIC_FORM в .env.local</p>
+          </div>
+        )}
         {state.errors && Object.keys(state.errors).length > 0 && (
           <div className="server-error">
             <p>Что-то пошло не так. Пожалуйста, попробуйте ещё раз.</p>
